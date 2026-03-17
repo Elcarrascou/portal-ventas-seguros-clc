@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* =============================================
+   Tokens de marca — Seguros CLC
+   ============================================= */
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: #1b365d;
+
+  /* Paleta CLC */
+  --color-clc-blanco:      #ffffff;
+  --color-clc-lima:        #a6bf00;
+  --color-clc-primario:    #345fb9;
+  --color-clc-marino:      #1b365d;
+  --color-clc-hover:       #4a75b3;
+
+  /* Grises de soporte */
+  --color-clc-gris-100:    #f5f7fa;
+  --color-clc-gris-200:    #e8edf4;
+  --color-clc-gris-400:    #9aaabf;
+  --color-clc-gris-600:    #5a6e8a;
+
+  --font-sans: var(--font-inter);
+}
+
+/* =============================================
+   Base global
+   ============================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #ffffff;
+  color: #1b365d;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* Elimina outline por defecto, mantiene accesibilidad con foco visible */
+:focus-visible {
+  outline: 2px solid #a6bf00;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
