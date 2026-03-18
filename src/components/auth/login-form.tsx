@@ -113,7 +113,7 @@ export default function LoginForm({ mensajeExito }: LoginFormProps) {
               Contraseña
             </label>
             <Link
-              href="/auth/recuperar"
+              href="/recuperar"
               className="text-xs font-medium transition-colors hover:opacity-70"
               style={{ color: '#345fb9' }}
             >
@@ -194,7 +194,7 @@ export default function LoginForm({ mensajeExito }: LoginFormProps) {
 
       {/* Registro */}
       <Link
-        href="/auth/registro"
+        href="/registro"
         className="flex items-center justify-center w-full py-3.5 rounded-full text-sm font-semibold transition-all duration-150 hover:bg-[#f5f7fa] active:scale-[0.98]"
         style={{ border: '1.5px solid #e8edf4', color: '#1b365d' }}
       >

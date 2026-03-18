@@ -12,10 +12,10 @@ const SEGUROS_LINKS = [
 ] as const
 
 const AYUDA_LINKS = [
-  { href: '/contacto',  label: 'Contacto' },
-  { href: '/faq',       label: 'Preguntas frecuentes' },
-  { href: '/portal',    label: 'Portal Cliente' },
-  { href: '/reembolsos', label: 'Reembolsos' },
+  { href: '/contacto',   label: 'Contacto'             },
+  { href: '/faq',        label: 'Preguntas frecuentes' },
+  { href: '/login', label: 'Portal Cliente'       },
+  { href: '/nosotros',   label: 'Nosotros'             },
 ] as const
 
 const LEGAL_LINKS = [
@@ -24,28 +24,6 @@ const LEGAL_LINKS = [
   { href: '/privacidad', label: 'Política de privacidad' },
 ] as const
 
-// SVG del escudo — estático, fuera del componente
-const FooterLogo = (
-  <svg
-    width="32"
-    height="37"
-    viewBox="0 0 36 42"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <path
-      d="M18 1L2 8.5V21C2 30.8 9.4 39.8 18 42C26.6 39.8 34 30.8 34 21V8.5L18 1Z"
-      fill="rgba(255,255,255,0.15)"
-    />
-    <path
-      d="M18 7.5L8 13V21C8 27.8 12.6 34 18 36C23.4 34 28 27.8 28 21V13L18 7.5Z"
-      fill="rgba(52,95,185,0.5)"
-    />
-    <rect x="15.5" y="14.5" width="5" height="13" rx="1.5" fill="white" />
-    <rect x="11.5" y="18.5" width="13" height="5" rx="1.5" fill="#a6bf00" />
-  </svg>
-)
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -67,21 +45,12 @@ export default function Footer() {
           {/* ── Columna 1: Marca ── */}
           <div className="lg:col-span-1">
             {/* Logo */}
-            <Link href="/" className="inline-flex items-center gap-3 mb-5 group" aria-label="Seguros CLC — inicio">
-              <div className="transition-transform duration-200 group-hover:scale-[1.04]">
-                {FooterLogo}
-              </div>
-              <div className="flex flex-col leading-tight">
-                <span className="font-black text-[12px] tracking-[0.18em] uppercase text-white">
-                  SEGUROS CLC
-                </span>
-                <span
-                  className="font-semibold text-[8px] tracking-[0.14em] uppercase"
-                  style={{ color: '#a6bf00' }}
-                >
-                  FILIAL CLÍNICA LAS CONDES
-                </span>
-              </div>
+            <Link href="/" className="inline-flex mb-5" aria-label="Seguros CLC — inicio">
+              <img
+                src="/logo.png"
+                alt="Seguros CLC"
+                style={{ filter: 'brightness(0) invert(1)', height: '32px', width: 'auto' }}
+              />
             </Link>
 
             {/* Tagline */}
@@ -221,9 +190,9 @@ export default function Footer() {
       <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <p className="text-xs" style={{ color: '#5a6e8a' }}>
+            <p className="text-xs" style={{ color: '#5a6e8a' }} suppressHydrationWarning>
               © {currentYear} Seguros CLC S.A. Todos los derechos reservados.
-              RUT: 76.XXX.XXX-X
+              RUT: 76.356.771-K
             </p>
             <p className="text-xs leading-relaxed max-w-xl" style={{ color: '#5a6e8a' }}>
               Seguros CLC S.A. es una compañía de seguros fiscalizada por la Comisión para el

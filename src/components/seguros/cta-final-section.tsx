@@ -62,7 +62,7 @@ export default function CtaFinalSection() {
 
         {/* CTA */}
         <Link
-          href="/cotizar"
+          href="/seguros"
           className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-base font-bold text-white transition-all duration-200 hover:brightness-105 hover:shadow-[0_8px_30px_rgba(166,191,0,0.40)] active:scale-[0.97]"
           style={{ backgroundColor: '#a6bf00' }}
         >

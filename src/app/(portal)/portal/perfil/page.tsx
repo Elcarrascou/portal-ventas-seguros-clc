@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Mis Datos — Seguros CLC' }
 export default async function PerfilPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/auth/login')
+  if (!user) redirect('/login')
 
   const { data: perfil } = await supabase
     .from('perfiles')
@@ -30,7 +30,7 @@ export default async function PerfilPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-2xl">
+    <div className="p-6 lg:p-8 max-w-7xl">
       <div className="mb-8">
         <h1 className="text-2xl lg:text-3xl font-bold" style={{ color: '#1b365d' }}>
           Mis Datos

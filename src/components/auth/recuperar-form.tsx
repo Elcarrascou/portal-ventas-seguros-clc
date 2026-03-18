@@ -63,7 +63,7 @@ export default function RecuperarForm() {
           No ves el email? Revisa tu carpeta de spam.
         </p>
         <Link
-          href="/auth/login"
+          href="/login"
           className="inline-flex items-center gap-2 text-sm font-semibold transition-colors hover:opacity-70"
           style={{ color: '#345fb9' }}
         >
@@ -132,7 +132,7 @@ export default function RecuperarForm() {
       {/* Link volver */}
       <div className="flex items-center justify-center mt-5">
         <Link
-          href="/auth/login"
+          href="/login"
           className="flex items-center gap-1.5 text-sm font-medium transition-colors hover:opacity-70"
           style={{ color: '#345fb9' }}
         >

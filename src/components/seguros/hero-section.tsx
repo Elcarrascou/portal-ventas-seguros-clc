@@ -114,7 +114,7 @@ export default function HeroSection() {
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link
-                href="/cotizar"
+                href="/seguros"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold text-white transition-all duration-200 hover:brightness-105 hover:shadow-[0_6px_24px_rgba(166,191,0,0.40)] active:scale-[0.97]"
                 style={{ backgroundColor: '#a6bf00' }}
               >
@@ -138,6 +138,19 @@ export default function HeroSection() {
               style={{ color: 'rgba(255,255,255,0.45)' }}
             >
               Cotiza en menos de 5 minutos · Sin papeleos · 100% online
+            </p>
+
+            {/* Escape a WhatsApp */}
+            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', marginTop: '10px' }}>
+              ¿Prefieres hablar con alguien?{' '}
+              <a
+                href="https://wa.me/56982846642"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#a6bf00', textDecoration: 'underline' }}
+              >
+                Escríbenos por WhatsApp
+              </a>
             </p>
           </div>
 

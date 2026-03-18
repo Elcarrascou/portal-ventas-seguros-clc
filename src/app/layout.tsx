@@ -40,11 +40,17 @@ export const metadata: Metadata = {
       'Seguros de salud y vida respaldados por la excelencia médica de Clínica Las Condes.',
   },
   robots: { index: true, follow: true },
+  icons: {
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
+  },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1, // Evita zoom automático en iOS en campos de formulario
   themeColor: '#1b365d',
 }
 

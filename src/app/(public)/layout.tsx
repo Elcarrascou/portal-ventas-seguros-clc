@@ -1,6 +1,7 @@
-// Layout para rutas públicas — incluye Header y Footer
+// Layout para rutas públicas — incluye Header, Footer y botón flotante de WhatsApp
 import Header from '@/components/layout/header'
 import Footer from '@/components/layout/footer'
+import WhatsappButton from '@/components/ui/whatsapp-button'
 
 export default function PublicLayout({
   children,
@@ -15,6 +16,8 @@ export default function PublicLayout({
         {children}
       </main>
       <Footer />
+      {/* Botón flotante WhatsApp — solo mobile, sobre el safe area */}
+      <WhatsappButton variante="flotante" />
     </div>
   )
 }

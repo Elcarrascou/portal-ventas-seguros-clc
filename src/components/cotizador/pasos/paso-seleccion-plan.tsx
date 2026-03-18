@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Plan } from '@/types/seguros'
+import { VALOR_UF_HOY, ufAPesos, formatPesos } from '@/constants/uf'
 
 interface PasoSeleccionPlanProps {
   productoId: string
@@ -113,6 +114,79 @@ export default function PasoSeleccionPlan({
         >
           Volver
         </button>
+      </div>
+    )
+  }
+
+  // Plan único — mostrar precio muy prominente
+  if (planes.length === 1) {
+    const plan = planes[0]
+    const pesos = ufAPesos(plan.precio_uf)
+    const coberturas = Array.isArray(plan.coberturas) ? plan.coberturas : []
+    const seleccionado = planSeleccionado?.id === plan.id
+
+    return (
+      <div>
+        <h2 className="text-xl font-black mb-1" style={{ color: '#1b365d' }}>
+          Tu plan
+        </h2>
+        <p className="text-sm mb-6" style={{ color: '#9aaabf' }}>
+          Este seguro incluye un plan con todas las coberturas
+        </p>
+
+        {/* Precio prominente */}
+        <div
+          className="rounded-2xl p-5 mb-5 text-center"
+          style={{ backgroundColor: '#f8fafc', border: seleccionado ? '2px solid #a6bf00' : '1.5px solid #e8edf4' }}
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: '#9aaabf' }}>
+            Prima mensual
+          </p>
+          <p className="font-black leading-none mb-1" style={{ fontSize: 28, color: '#1b365d' }}>
+            {plan.precio_uf.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} UF
+          </p>
+          <p className="text-sm" style={{ color: '#9aaabf' }}>
+            (~{formatPesos(pesos)}/mes · UF {VALOR_UF_HOY.toLocaleString('es-CL')})
+          </p>
+          {plan.nombre && (
+            <p className="text-sm font-semibold mt-2" style={{ color: '#345fb9' }}>{plan.nombre}</p>
+          )}
+          {coberturas.length > 0 && (
+            <ul className="flex flex-col gap-1.5 mt-4 text-left">
+              {coberturas.slice(0, 5).map((cob, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs" style={{ color: '#1b365d' }}>
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" className="mt-0.5 flex-shrink-0" aria-hidden="true">
+                    <polyline points="2,7 6,11 12,3" stroke="#a6bf00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {cob}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={onBack}
+            className="flex items-center gap-1.5 px-5 py-3 rounded-full text-sm font-medium transition-all duration-150 active:scale-[0.97]"
+            style={{ border: '1.5px solid #e8edf4', color: '#5a6e8a' }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Atrás
+          </button>
+          <button
+            onClick={handleContinuar}
+            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full text-sm font-bold text-white transition-all duration-150 hover:brightness-105 active:scale-[0.97]"
+            style={{ backgroundColor: '#345fb9' }}
+          >
+            Continuar con este plan
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
     )
   }

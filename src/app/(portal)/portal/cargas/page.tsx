@@ -9,7 +9,7 @@ import { redirect } from 'next/navigation'
 export const metadata: Metadata = { title: 'Mis Cargas — Seguros CLC' }
 
 function formatFecha(dateStr: string) {
-  return new Date(dateStr + 'T00:00:00').toLocaleDateString('es-CL', {
+  return new Date(dateStr.replace(' ', 'T')).toLocaleDateString('es-CL', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -30,21 +30,28 @@ const TIPO_CARGA: Record<string, string> = {
 export default async function CargasPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/auth/login')
+  if (!user) redirect('/login')
 
-  const { data: solicitudes } = await supabase
+  const { data, error } = await supabase
     .from('solicitudes_carga')
-    .select(`
-      *,
-      contrato:contratos(
-        numero_poliza,
-        cotizacion:cotizaciones(producto:productos(nombre))
-      )
-    `)
+    .select('*')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
-  const lista = (solicitudes ?? []) as Array<{
+  const cargas = data ?? []
+
+  const cargasConDetalle = await Promise.all(
+    cargas.map(async (c) => {
+      const { data: contrato } = await supabase
+        .from('contratos')
+        .select('numero_poliza')
+        .eq('id', c.contrato_id)
+        .maybeSingle()
+      return { ...c, contrato }
+    })
+  )
+
+  const lista = cargasConDetalle as Array<{
     id: string
     tipo_carga: string
     nombre: string
@@ -54,14 +61,11 @@ export default async function CargasPage() {
     estado: string
     observaciones: string | null
     created_at: string
-    contrato: {
-      numero_poliza: string
-      cotizacion: { producto: { nombre: string } } | null
-    } | null
+    contrato: { numero_poliza: string } | null
   }>
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl">
+    <div className="p-6 lg:p-8 max-w-7xl">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold" style={{ color: '#1b365d' }}>
@@ -137,7 +141,7 @@ export default async function CargasPage() {
                         {TIPO_CARGA[s.tipo_carga] ?? s.tipo_carga}
                       </span>
                       <p className="text-xs text-gray-400">
-                        {s.contrato?.cotizacion?.producto?.nombre ?? 'Seguro'} · Póliza {s.contrato?.numero_poliza ?? '—'}
+                        Póliza {s.contrato?.numero_poliza ?? '—'}
                       </p>
                     </div>
                     <p className="font-semibold text-sm" style={{ color: '#1b365d' }}>

@@ -6,6 +6,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { formatRut, validateRut } from '@/lib/utils/rut'
+import { validarFormatoSerieCI, validarSerieCI } from '@/lib/utils/validar-ci'
+import { enviarEmail } from '@/lib/email/enviar-email'
+import { emailBienvenida } from '@/lib/email/templates'
 
 // ─────────────────────────────────────────────
 // Tipos
@@ -14,6 +17,7 @@ interface FormState {
   nombre: string
   apellido: string
   rut: string
+  serieCI: string
   email: string
   password: string
   confirmarPassword: string
@@ -34,6 +38,12 @@ function validarCampos(datos: FormState): Partial<Record<CampoForm, string>> {
     errores.rut = 'Ingresa tu RUT'
   } else if (!validateRut(datos.rut)) {
     errores.rut = 'El RUT ingresado no es válido'
+  }
+
+  if (!datos.serieCI.trim()) {
+    errores.serieCI = 'Ingresa el número de serie de tu cédula'
+  } else if (!validarFormatoSerieCI(datos.serieCI)) {
+    errores.serieCI = 'El número de serie debe tener entre 8 y 9 caracteres'
   }
 
   if (!datos.email) {
@@ -64,7 +74,7 @@ export default function RegistroForm() {
   const router = useRouter()
 
   const [datos, setDatos] = useState<FormState>({
-    nombre: '', apellido: '', rut: '', email: '', password: '', confirmarPassword: '',
+    nombre: '', apellido: '', rut: '', serieCI: '', email: '', password: '', confirmarPassword: '',
   })
   const [errores, setErrores]         = useState<Partial<Record<CampoForm, string>>>({})
   const [mostrarPass, setMostrarPass] = useState(false)
@@ -92,6 +102,17 @@ export default function RegistroForm() {
 
     setCargando(true)
     setErrorGlobal(null)
+
+    // Validar serie CI contra el Registro Civil
+    const ciValida = await validarSerieCI(datos.rut, datos.serieCI)
+    if (!ciValida) {
+      setErrores(prev => ({
+        ...prev,
+        serieCI: 'No pudimos validar tu identidad. Verifica el número de serie de tu cédula.',
+      }))
+      setCargando(false)
+      return
+    }
     const supabase = createClient()
 
     // 1. Crear usuario en Supabase Auth
@@ -129,8 +150,29 @@ export default function RegistroForm() {
       // Se ignora el error aquí — el perfil se puede completar desde el portal
     }
 
-    // 3. Redirigir a login con mensaje de éxito
-    router.push('/auth/login?message=Cuenta creada. Revisa tu email para confirmar tu registro.')
+    // 3. Crear notificación de bienvenida si el usuario ya tiene sesión activa
+    if (authData.user) {
+      await supabase.from('notificaciones').insert({
+        user_id: authData.user.id,
+        tipo:    'bienvenida',
+        titulo:  '¡Bienvenido a Seguros CLC!',
+        mensaje: 'Tu cuenta fue creada exitosamente. Aquí podrás gestionar tus seguros y solicitar reembolsos cuando lo necesites.',
+        metadata: null,
+      })
+    }
+
+    // 4. Email de bienvenida (best-effort)
+    enviarEmail(
+      datos.email.trim().toLowerCase(),
+      '¡Bienvenido/a a Seguros CLC!',
+      emailBienvenida({
+        nombre: datos.nombre.trim(),
+        email:  datos.email.trim().toLowerCase(),
+      }),
+    ).catch(() => { /* best-effort */ })
+
+    // 5. Redirigir a login con mensaje de éxito
+    router.push('/login?message=Cuenta creada. Revisa tu email para confirmar tu registro.')
   }, [datos, router])
 
   const CAMPOS_CONFIG: Array<{
@@ -140,10 +182,12 @@ export default function RegistroForm() {
     placeholder: string
     autoComplete: string
     esPassword?: boolean
+    ayuda?: string
   }> = [
     { campo: 'nombre',            label: 'Nombre',               tipo: 'text',     placeholder: 'Tu nombre',        autoComplete: 'given-name' },
     { campo: 'apellido',          label: 'Apellido',             tipo: 'text',     placeholder: 'Tu apellido',      autoComplete: 'family-name' },
     { campo: 'rut',               label: 'RUT',                  tipo: 'text',     placeholder: '12.345.678-9',     autoComplete: 'off' },
+    { campo: 'serieCI',           label: 'Número de serie de tu CI', tipo: 'text', placeholder: 'A00000000', autoComplete: 'off', ayuda: 'Al dorso de tu cédula de identidad (8–9 caracteres).' },
     { campo: 'email',             label: 'Email',                tipo: 'email',    placeholder: 'tu@email.com',     autoComplete: 'email' },
     { campo: 'password',          label: 'Contraseña',           tipo: 'password', placeholder: 'Mínimo 8 caracteres', autoComplete: 'new-password', esPassword: true },
     { campo: 'confirmarPassword', label: 'Confirmar contraseña', tipo: 'password', placeholder: 'Repite tu contraseña', autoComplete: 'new-password', esPassword: true },
@@ -162,7 +206,7 @@ export default function RegistroForm() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
-        {CAMPOS_CONFIG.map(({ campo, label, tipo, placeholder, autoComplete, esPassword }) => (
+        {CAMPOS_CONFIG.map(({ campo, label, tipo, placeholder, autoComplete, esPassword, ayuda }) => (
           <div key={campo}>
             <label
               htmlFor={`reg-${campo}`}
@@ -212,6 +256,9 @@ export default function RegistroForm() {
                 </button>
               )}
             </div>
+            {ayuda && !errores[campo] && (
+              <p className="text-xs mt-1" style={{ color: '#9aaabf' }}>{ayuda}</p>
+            )}
             {errores[campo] && (
               <p className="text-xs mt-1" style={{ color: '#ef4444' }}>
                 {errores[campo]}
@@ -274,7 +321,7 @@ export default function RegistroForm() {
       {/* Link a login */}
       <p className="text-center text-sm mt-5" style={{ color: '#9aaabf' }}>
         ¿Ya tienes cuenta?{' '}
-        <Link href="/auth/login" className="font-semibold transition-colors hover:opacity-70" style={{ color: '#345fb9' }}>
+        <Link href="/login" className="font-semibold transition-colors hover:opacity-70" style={{ color: '#345fb9' }}>
           Inicia sesión
         </Link>
       </p>

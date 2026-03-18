@@ -7,6 +7,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { enviarEmail } from '@/lib/email/enviar-email'
+import { emailConfirmacionSiniestro } from '@/lib/email/templates'
 
 const MAX_ARCHIVOS   = 5
 const MAX_BYTES      = 5 * 1024 * 1024 // 5 MB
@@ -28,6 +30,8 @@ export default function NuevoSiniestroPage() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [userId, setUserId]         = useState<string | null>(null)
+  const [userEmail, setUserEmail]   = useState('')
+  const [userNombre, setUserNombre] = useState('')
   const [contratos, setContratos]   = useState<Contrato[]>([])
   const [cargando, setCargando]     = useState(true)
 
@@ -47,8 +51,12 @@ export default function NuevoSiniestroPage() {
     async function init() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { router.push('/auth/login'); return }
+      if (!user) { router.push('/login'); return }
       setUserId(user.id)
+      setUserEmail(user.email ?? '')
+      const { data: perfil } = await supabase
+        .from('perfiles').select('nombre').eq('id', user.id).maybeSingle()
+      setUserNombre(perfil?.nombre ?? '')
 
       const { data } = await supabase
         .from('contratos')
@@ -125,8 +133,8 @@ export default function NuevoSiniestroPage() {
           contrato_id: contratoId,
           user_id: userId,
           descripcion: descripcion.trim(),
-          fecha_ocurrencia: fechaOcurrencia,
-          monto_reclamado_uf: montoUF ? parseFloat(montoUF) : null,
+          fecha_evento: fechaOcurrencia,
+          valor_prestacion_uf: montoUF ? parseFloat(montoUF) : null,
         })
         .select('id')
         .single()
@@ -156,7 +164,31 @@ export default function NuevoSiniestroPage() {
         })
       }
 
-      // 3. Redirigir con mensaje de éxito
+      // 3. Notificación al usuario
+      await supabase.from('notificaciones').insert({
+        user_id: userId,
+        tipo:    'siniestro_actualizado',
+        titulo:  'Siniestro ingresado correctamente',
+        mensaje: 'Tu denuncia fue recibida. Te notificaremos cuando sea revisada.',
+        metadata: { url: '/portal/siniestros' },
+      })
+
+      // 4. Email de confirmación (best-effort)
+      if (userEmail) {
+        const fecha = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })
+        enviarEmail(
+          userEmail,
+          'Denuncia de siniestro registrada — Seguros CLC',
+          emailConfirmacionSiniestro({
+            nombre:          userNombre || 'Asegurado',
+            numeroSiniestro: siniestro.id.slice(0, 8).toUpperCase(),
+            descripcion:     descripcion.trim().slice(0, 120),
+            fechaDenuncia:   fecha,
+          }),
+        ).catch(() => { /* best-effort */ })
+      }
+
+      // 5. Redirigir con mensaje de éxito
       router.push('/portal/siniestros?success=1')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ocurrió un error. Inténtalo de nuevo.')

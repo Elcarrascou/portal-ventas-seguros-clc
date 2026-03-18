@@ -42,7 +42,7 @@ export default function NuevaCargaPage() {
     async function init() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { router.push('/auth/login'); return }
+      if (!user) { router.push('/login'); return }
       setUserId(user.id)
 
       const { data } = await supabase
@@ -100,6 +100,15 @@ export default function NuevaCargaPage() {
       setEnviando(false)
       return
     }
+
+    // Notificación al usuario
+    await supabase.from('notificaciones').insert({
+      user_id: userId,
+      tipo:    'carga_actualizada',
+      titulo:  'Solicitud de carga enviada',
+      mensaje: 'Tu solicitud fue recibida. Un ejecutivo la revisará en 48 horas hábiles.',
+      metadata: { url: '/portal/cargas' },
+    })
 
     setExito(true)
     // Redirigir luego de mostrar el mensaje de confirmación

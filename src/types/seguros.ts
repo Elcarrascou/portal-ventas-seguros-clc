@@ -91,9 +91,9 @@ export interface Siniestro {
   contrato_id: string
   user_id: string
   descripcion: string
-  fecha_ocurrencia: string
-  monto_reclamado_uf: number | null
-  monto_aprobado_uf: number | null
+  fecha_evento: string
+  valor_prestacion_uf: number | null
+  monto_aprobado: number | null
   estado: EstadoSiniestro
   observaciones: string | null
   created_at: string
@@ -121,5 +121,163 @@ export interface SolicitudCarga {
   fecha_nacimiento: string
   estado: EstadoSolicitudCarga
   observaciones: string | null
+  created_at: string
+}
+
+// ── Reembolsos, Beneficiarios y Pagos ─────────────────────────────────────────
+
+export type TipoAtencion =
+  'ambulatorio' | 'hospitalario' | 'dental' |
+  'medicamentos' | 'urgencia'
+
+export type EstadoReembolso =
+  'ingresado' | 'en_revision' | 'aprobado' |
+  'rechazado' | 'pagado'
+
+export type Parentesco =
+  'conyuge' | 'hijo' | 'padre' | 'madre' |
+  'hermano' | 'otro'
+
+export type TipoCuenta = 'corriente' | 'vista' | 'ahorro'
+
+export interface Reembolso {
+  id: string
+  contrato_id: string
+  user_id: string
+  tipo_atencion: TipoAtencion
+  beneficiario_nombre: string
+  beneficiario_rut: string
+  fecha_atencion: string
+  monto_total_pesos: number
+  monto_bonificado_isapre_fonasa: number
+  monto_solicitado_reembolso: number
+  numero_cuenta_bancaria: string | null
+  banco: string | null
+  tipo_cuenta: TipoCuenta | null
+  estado: EstadoReembolso
+  monto_aprobado: number | null
+  observaciones: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface DocumentoReembolso {
+  id: string
+  reembolso_id: string
+  nombre_archivo: string
+  url_archivo: string
+  tipo_documento: string
+  tamanio_bytes: number | null
+  created_at: string
+}
+
+export interface Beneficiario {
+  id: string
+  contrato_id: string
+  user_id: string
+  nombre: string
+  apellido: string
+  rut: string
+  parentesco: Parentesco
+  porcentaje: number
+  activo: boolean
+  created_at: string
+}
+
+export interface PagoPrima {
+  id: string
+  contrato_id: string
+  user_id: string
+  periodo: string
+  monto_uf: number
+  monto_pesos: number
+  fecha_pago: string
+  medio_pago: MedioPago
+  estado: 'pagado' | 'pendiente' | 'vencido'
+  created_at: string
+}
+
+// ── Back-office: Roles, Ejecutivos y configuración ────────────────────────────
+
+export type RolNombre = 'administrador' | 'ejecutivo' | 'correccion'
+
+export interface Rol {
+  id: string
+  nombre: RolNombre
+  descripcion: string | null
+  permisos: Record<string, boolean> | null
+  created_at: string
+}
+
+export interface Ejecutivo {
+  id: string
+  user_id: string
+  rol_id: string
+  nombre: string
+  apellido: string
+  rut: string
+  email: string
+  telefono: string | null
+  activo: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface CoberturaPlan {
+  id: string
+  plan_id: string
+  tipo_prestacion: string
+  porcentaje_cobertura: number
+  tope_uf: number | null
+  descripcion: string | null
+  created_at: string
+}
+
+export interface UsoDeducible {
+  id: string
+  contrato_id: string
+  user_id: string
+  periodo_anual: string
+  monto_consumido_uf: number
+  updated_at: string
+}
+
+export interface AvisoPortal {
+  id: string
+  titulo: string
+  contenido: string
+  tipo: 'informativo' | 'alerta' | 'urgente'
+  fecha_inicio: string
+  fecha_fin: string
+  activo: boolean
+  solo_primera_vez: boolean
+  created_at: string
+}
+
+export interface ParametroProducto {
+  id: string
+  producto_id: string
+  clave: string
+  valor: string
+  tipo_valor: 'texto' | 'numero' | 'booleano' | 'json'
+  descripcion: string | null
+  updated_at: string
+}
+
+// ── Notificaciones ────────────────────────────────────────────────────────────
+
+export type TipoNotificacion =
+  'prima_proxima' | 'siniestro_actualizado' |
+  'reembolso_actualizado' | 'carga_actualizada' |
+  'poliza_proxima_vencer' | 'bienvenida'
+
+export interface Notificacion {
+  id: string
+  user_id: string
+  tipo: TipoNotificacion
+  titulo: string
+  mensaje: string
+  leida: boolean
+  metadata: Record<string, unknown> | null
   created_at: string
 }

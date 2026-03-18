@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import type { Producto, Plan, Categoria, SistemaSalud } from '@/types/seguros'
 import PlanCard from '@/components/seguros/plan-card'
+import WhatsappButton from '@/components/ui/whatsapp-button'
 
 // ─────────────────────────────────────────────
 // Tipos internos
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: data.nombre,
+    title: `${data.nombre} | Seguros CLC`,
     description:
       data.descripcion ??
       `Conoce el ${data.nombre} de Seguros CLC, filial de Clínica Las Condes.`,
@@ -422,6 +423,7 @@ export default async function ProductoPage({ params }: Props) {
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </Link>
+            <WhatsappButton variante="inline" />
             <Link
               href="/#productos"
               className="inline-flex items-center justify-center px-7 py-3.5 rounded-full text-sm font-semibold text-white transition-all duration-200 hover:bg-white/10 active:scale-[0.97]"

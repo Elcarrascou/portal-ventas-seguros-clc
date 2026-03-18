@@ -13,9 +13,18 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
+  const supabase = await createClient()
+  const { data: producto } = await supabase
+    .from('productos')
+    .select('nombre')
+    .eq('slug', slug)
+    .eq('activo', true)
+    .single()
+
+  if (!producto) return { title: 'Cotizar Seguro | Seguros CLC' }
   return {
-    title: `Cotiza tu seguro`,
-    description: `Cotiza tu seguro ${slug} en minutos con Seguros CLC.`,
+    title: `Cotizar ${producto.nombre} | Seguros CLC`,
+    description: `Completa tu cotización de ${producto.nombre} en pocos pasos. Sin papeles, 100% online.`,
   }
 }
 

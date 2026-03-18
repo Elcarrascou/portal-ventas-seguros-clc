@@ -1,9 +1,10 @@
 // Layout del portal privado del asegurado
-// Verifica sesión activa; redirige a /auth/login si no hay sesión
+// Verifica sesión; redirige a /login si no hay sesión
+// Pasa nombre e iniciales al sidebar para evitar re-fetch en cada página
 
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import PortalSidebar from '@/components/portal/portal-sidebar'
+import PortalShell from '@/components/portal/portal-shell'
 
 export default async function PortalLayout({
   children,
@@ -12,17 +13,27 @@ export default async function PortalLayout({
 }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
 
-  if (!user) redirect('/auth/login')
+  const { data: perfil } = await supabase
+    .from('perfiles')
+    .select('nombre, apellido')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const nombre = perfil?.nombre
+    ? `${perfil.nombre} ${perfil.apellido ?? ''}`.trim()
+    : (user.email?.split('@')[0] ?? 'Asegurado')
+
+  const initials = perfil?.nombre
+    ? `${perfil.nombre[0]}${perfil.apellido?.[0] ?? ''}`.toUpperCase()
+    : (user.email?.[0]?.toUpperCase() ?? 'A')
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#f5f7fa' }}>
-      <PortalSidebar />
-
-      {/* Contenido principal — desplazado al costado del sidebar en desktop */}
-      <main className="lg:ml-64 min-h-screen pb-20 lg:pb-0">
+    <div className="min-h-screen" style={{ backgroundColor: '#f0f2f5' }}>
+      <PortalShell initials={initials} nombre={nombre}>
         {children}
-      </main>
+      </PortalShell>
     </div>
   )
 }

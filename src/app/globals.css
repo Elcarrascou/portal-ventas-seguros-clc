@@ -41,6 +41,7 @@ body {
   color: #1b365d;
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.6;
+  overflow-x: hidden; /* Evita scroll horizontal accidental en mobile */
 }
 
 /* Elimina outline por defecto, mantiene accesibilidad con foco visible */

@@ -1,3 +1,12 @@
-// Redirect permanente → /auth/registro (URL canónica)
-import { redirect } from 'next/navigation'
-export default function Page() { redirect('/auth/registro') }
+// Página de registro
+import type { Metadata } from 'next'
+import RegistroForm from '@/components/auth/registro-form'
+
+export const metadata: Metadata = {
+  title: 'Crear cuenta | Seguros CLC',
+  description: 'Crea tu cuenta en el portal de asegurado de Seguros CLC.',
+}
+
+export default function RegistroPage() {
+  return <RegistroForm />
+}
